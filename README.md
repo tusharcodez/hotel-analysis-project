@@ -1,172 +1,118 @@
 # 🏨 Hotel OTA Booking Analytics
 
-> **Turning 10,000 hotel reservations into decision-ready insights.**
+> **From raw reservations to decision-ready hospitality insights.**
 >
-> An end-to-end Databricks data engineering project using **Lakeflow Spark Declarative Pipelines**, **Unity Catalog**, **PySpark**, **SQL**, and **AI/BI Dashboards**.
+> An end-to-end Databricks project built with Lakeflow Spark Declarative Pipelines, Auto Loader, Unity Catalog, PySpark, SQL, and AI/BI Dashboards.
 
 <p align="center">
   <strong>Bronze → Silver → Gold</strong><br />
   Reliable ingestion · Trusted data · Business-ready analytics
 </p>
 
-## 📊 At a glance
-
-| **10,000** bookings | **$192.4M** booking value | **10** hotels | **10** Indian cities | **5** booking channels |
+| **10,000** bookings | **₹192.4M** realized revenue | **10** hotels | **10** Indian cities | **5** channels |
 |:---:|:---:|:---:|:---:|:---:|
 
-## 📚 Contents
+## Contents
 
-- [Why this project](#-why-this-project)
-- [Key findings](#-key-findings)
+- [Project overview](#-project-overview)
+- [Highlights](#-business-highlights)
 - [Architecture](#️-architecture)
-- [Data engineering](#️-data-engineering)
-- [Analytics](#-analytics--business-intelligence)
-- [Data quality](#-data-quality--analytical-considerations)
-- [Reproduce the project](#-reproduce-the-project)
-- [Technology stack](#️-technology-stack)
+- [Repository layout](#-repository-layout)
+- [Deploy the pipeline](#-deploy-the-pipeline)
+- [Analytics and dashboard](#-analytics-and-dashboard)
+- [Data quality](#-data-quality)
+- [Technology](#️-technology)
 
-## 💡 Why this project
+## 💡 Project overview
 
-Hotel teams receive reservations from OTAs such as Booking.com, MakeMyTrip, Agoda, and Expedia alongside direct bookings. Without a unified view, it is difficult to compare channel economics, spot cancellation risks, assess pricing, or understand which properties drive results.
+Hotel teams combine bookings from OTAs such as Booking.com, MakeMyTrip, Agoda, and Expedia with direct reservations. The raw feeds make it hard to compare channel economics, find property-level cancellation risks, or make pricing decisions consistently.
 
-This project builds a centralized analytics platform that ingests raw reservation data, standardizes it through a **Medallion Architecture**, and publishes a consolidated Gold table for business intelligence and SQL analysis.
+This project ingests the hotel reservation CSV into a governed Databricks lakehouse, cleans and standardizes the data, and publishes a reusable Gold analytics table for dashboards and SQL exploration.
 
-**Business questions explored:**
+**Questions answered:** Which channels and properties drive revenue? Where are cancellations highest? Do OTA rates beat direct rates? How do booking timing, stay patterns, and discounts relate to revenue?
 
-- Which channels, hotels, and cities contribute the most booking value?
-- Where are cancellation and no-show rates highest?
-- How do OTA room rates compare with direct rates?
-- Do discounts, booking lead times, or stay patterns affect revenue?
-- Are weekend bookings more valuable than weekday bookings?
+## 📈 Business highlights
 
-## 📈 Key findings
+| Finding | What it means |
+|---|---|
+| **16.67%** of bookings were cancelled or no-show: 13.66% cancelled and 3.01% no-show. | Cancellation rates are broadly stable across channels, lead time, guest history, and stay pattern; property-level variation is stronger. |
+| **Royal Orchid, Bengaluru** had the highest cancellation rate (**20.37%**); **Palm Grove, Kochi** had the lowest (**14.26%**). | Prioritize property-level investigation and use lower-cancellation properties as benchmarks. |
+| **Booking.com** contributed **₹59.6M** (31.1% of revenue) from 30.7% of bookings. | Channel revenue broadly follows booking volume; compare commissions and acquisition costs to understand net contribution. |
+| OTA nightly rates averaged **₹4,269** vs **₹4,201** for direct rates (+1.6%), but **45.1%** of OTA bookings were below the corresponding direct rate. | The small average premium is not consistent across bookings; consider commission and property-specific pricing. |
+| **City View Inn, Delhi** led with **₹20.4M** in revenue and **1,051 bookings**. | City revenue is relatively balanced, ranging from about ₹17.5M to ₹20.4M. |
+| Weekend and weekday average booking values were about **₹19.4K** and **₹19.2K**. | The weekend difference is small; prioritize property-specific and seasonal opportunities over broad weekend-only promotions. |
 
-### Cancellations vary most by property
-
-- **16.67%** of bookings ended in cancellation or no-show: **13.66% cancelled** and **3.01% no-show**.
-- Rates are relatively stable across channels, lead times, guest history, and stay patterns.
-- **Royal Orchid, Bengaluru** had the highest cancellation rate (**20.4%**); **Palm Grove, Kochi** had the lowest (**14.3%**).
-
-**Business implication:** Focus cancellation interventions at the property level instead of applying one channel-wide policy.
-
-### Channel revenue broadly follows booking share
-
-- **Booking.com** generated **$59.6M**, or **31.1%** of total revenue from **30.7%** of bookings.
-- Average nightly rates across the five channels range from **$4,170 to $4,329**.
-
-**Business implication:** Evaluate channels using commissions, acquisition costs, and net revenue—not booking volume alone.
-
-### OTA prices are slightly higher, but not consistently
-
-- Average OTA nightly rate: **$4,269**; direct: **$4,201**—an OTA premium of about **1.6%**.
-- **45.1%** of OTA bookings are priced below the corresponding direct rate.
-- Booking.com has the largest average premium at approximately **$133 per night**.
-
-**Business implication:** Measure price and commission together, and tailor pricing decisions to each property.
-
-### Revenue is balanced across cities; one property leads
-
-- City revenue ranges from **$17.5M to $20.4M**.
-- **City View Inn, Delhi** leads with **$20.4M** in revenue and **1,051 bookings**.
-
-### Weekend and weekday booking values are similar
-
-- Weekend average booking value: approximately **$19.4K**.
-- Weekday average booking value: approximately **$19.2K**.
-
-**Business implication:** Look beyond broad weekend promotions and investigate property-specific and seasonal opportunities.
+Revenue is reported in **Indian rupees (₹)**, matching the Databricks dashboard. Cancelled and no-show bookings carry zero booking revenue, so revenue represents realized revenue.
 
 ## 🏗️ Architecture
 
 ```mermaid
-flowchart TD
-    A[Hotel dataset CSV<br/>10,000 records · 21 columns] --> B[Unity Catalog Volume<br/>/Volumes/hotel_ota_project/analysis/raw_files/]
-    B --> C[Bronze · bookings_bronze<br/>Auto Loader · streaming table · rescued data]
-    C --> D[Silver · bookings_silver<br/>Cleaning · standardization · deduplication · expectations]
-    D --> E[Gold · gold_hotel_booking_analytics<br/>Business metrics · segments · BI flags]
+flowchart LR
+    A[Hotel dataset.csv<br/>10,000 rows · 21 columns] --> B[Unity Catalog Volume<br/>analysis/raw_files]
+    B --> C[Bronze<br/>Auto Loader · streaming table<br/>rescued data]
+    C --> D[Silver<br/>cleaning · standardization<br/>deduplication · expectations]
+    D --> E[Gold<br/>business metrics · BI flags<br/>materialized view]
     E --> F[AI/BI Dashboard]
     E --> G[SQL Analytics Notebook]
 ```
 
-| Layer | Databricks object | Purpose |
+| Layer | Unity Catalog object | Implementation |
 |---|---|---|
-| **Bronze** | `hotel_ota_project.bronze_v2.bookings_bronze` | Incremental raw CSV ingestion with Auto Loader; preserves source values and captures rescued data. |
-| **Silver** | `hotel_ota_project.silver.bookings_silver` | Cleaned, standardized, deduplicated booking records with data quality expectations. |
-| **Gold** | `hotel_ota_project.gold.gold_hotel_booking_analytics` | Consolidated analytics table with derived business metrics and BI-ready flags. |
+| **Bronze** | `hotel_ota_project.bronze_v2.bookings_bronze` | Auto Loader streaming table; source values retained and malformed or unexpected values captured in `_rescued_data`. |
+| **Silver** | `hotel_ota_project.silver.bookings_silver` | Materialized view for standardization, null handling, deduplication, and five WARN-level expectations. |
+| **Gold** | `hotel_ota_project.gold.gold_hotel_booking_analytics` | Materialized view with derived metrics, segments, BI flags, and six WARN-level expectations. |
 
-The Gold layer contains **10,000 rows and 41 columns**, and is clustered by `(hotel_id, ota_name)`. It is the shared source for the dashboard and exploratory SQL analysis.
+The Gold table contains **10,000 rows and 41 columns** and is clustered by `(hotel_id, ota_name)`. It is the shared analytics source, avoiding duplicated business logic between the dashboard and notebook.
 
-## ⚙️ Data engineering
+## 📁 Repository layout
 
-### 🥉 Bronze — ingest and preserve
+```text
+.
+├── transformations/
+│   ├── bronze/bookings_bronze.py
+│   ├── silver/bookings_silver.py
+│   ├── gold/gold_hotel_booking_analytics.py
+│   └── booking_transforms.py
+├── notebooks/
+│   └── hotel_ota_exploratory_analysis.ipynb
+├── tests/
+│   └── test_booking_transforms.py
+├── assets/
+│   └── gold-table-sample.png
+├── reports/
+│   ├── ota-dashboard.pdf
+│   └── hotel_ota_performance.html
+└── README.md
+```
 
-Implemented with **Databricks Auto Loader** and a streaming table. It reads header-based CSV files from the Unity Catalog Volume, infers source types, retains the original values, captures unexpected input in `_rescued_data`, and applies a booking ID expectation.
+### Gold table sample
 
-### 🥈 Silver — clean and standardize
+![Gold analytics table in Databricks Catalog Explorer](assets/gold-table-sample.png)
 
-Implemented as a materialized view. Transformations include:
-
-- Trim and standardize text; map OTA variants to canonical channel names.
-- Correct city spelling such as `Jaipurr` → `Jaipur`.
-- Replace missing city and country with `Unknown`; default missing guest counts to `1`.
-- Default missing rates, discounts, and previous cancellation counts to `0`; cast pricing fields to `DECIMAL(10,2)`.
-- Deduplicate on `booking_id` and remove technical fields such as `_rescued_data` and `cancellation_date`.
-- Apply five **WARN-level** expectations for booking ID, booking date, status, nightly rate, and revenue consistency.
-
-### 🥇 Gold — publish business metrics
-
-Implemented as a consolidated materialized view with six **WARN-level** expectations. Derived fields cover:
-
-| Category | Example metrics |
-|---|---|
-| **Financial & pricing** | `total_nights`, `total_room_cost`, `total_direct_cost`, `price_difference`, `discount_percentage`, `savings_vs_direct`, `effective_daily_rate`, `revenue_per_night`, `revenue_per_guest` |
-| **Booking & customer** | `booking_month`, `booking_year`, `booking_quarter`, `booking_day_of_week`, `booking_category`, `booking_status_category` |
-| **BI flags** | `cancellation_flag`, `is_direct_booking`, `is_completed_booking`, plus filtering and segmentation flags |
-
-## 🔎 Data quality & analytical considerations
-
-Data quality is handled in the pipeline: inconsistent OTA names and city spelling are standardized; missing values receive documented defaults; duplicates are removed; malformed records are retained in rescued data; and unusual rates are flagged rather than silently changed.
-
-Three bookings have nightly rates of **75,000**, compared with a typical rate near **4,200**; two also have direct rates of **68,000**. These records are preserved for investigation. Rate-sensitive metrics are recalculated with and without the outliers in the exploratory notebook so analysts can assess their effect without losing source data.
-
-## 📊 Analytics & business intelligence
-
-The Gold table powers two downstream components:
-
-1. **AI/BI Dashboard — Hotel Booking Analytics — Gold Layer:** booking and revenue KPIs, channel contribution, hotel and city performance, cancellations and no-shows, OTA/direct pricing, weekend/weekday comparisons, and booking segments.
-2. **Exploratory SQL Analytics Notebook:** channel revenue, hotel cancellation rankings, pricing comparisons, city and property rankings, booking behavior, outlier sensitivity, and weekend/weekday analysis.
-
-Both use the same Gold source to avoid duplicating transformation logic.
-
-## 🚀 Reproduce the project
+## 🚀 Deploy the pipeline
 
 ### Prerequisites
 
-- Databricks workspace with Unity Catalog enabled.
-- Serverless compute availability and permissions to create catalogs, schemas, volumes, and pipelines.
-- Source file: `Hotel dataset.csv`.
+- A Databricks workspace with Unity Catalog enabled.
+- Permission to create a catalog, schemas, volume, and Lakeflow pipeline.
+- Serverless compute availability (or a supported pipeline compute configuration).
+- The source file `Hotel dataset.csv` (not included; upload your authorized copy).
 
-### 1. Create the Unity Catalog resources
+### 1. Create the source volume
 
-Create catalog `hotel_ota_project`, schema `analysis`, and volume `raw_files`. Upload the source file to:
+Create catalog `hotel_ota_project`, schema `analysis`, and volume `raw_files`, then upload the CSV to:
 
 ```text
 /Volumes/hotel_ota_project/analysis/raw_files/
 ```
 
-### 2. Configure and run the Lakeflow pipeline
+### 2. Configure Lakeflow Spark Declarative Pipelines
 
-Create a **Lakeflow Spark Declarative Pipeline** with source path `transformations/**` and publishing target `hotel_ota_project`, then run a full pipeline update.
+Create a pipeline with the source root `transformations/` (or `transformations/**`, depending on the pipeline editor) and set the publishing catalog to `hotel_ota_project`. The code publishes tables into the `bronze_v2`, `silver`, and `gold` schemas.
 
-The pipeline publishes:
+### 3. Run and validate
 
-| Layer | Schema | Table |
-|---|---|---|
-| Bronze | `bronze_v2` | `bookings_bronze` |
-| Silver | `silver` | `bookings_silver` |
-| Gold | `gold` | `gold_hotel_booking_analytics` |
-
-### 3. Validate the Gold table
+Run a full pipeline update. The pipeline graph should show the Bronze → Silver → Gold dependency chain, with 10K output records in Silver and Gold. WARN-level expectations report quality observations without dropping the source bookings.
 
 ```sql
 SELECT COUNT(*)
@@ -182,27 +128,44 @@ GROUP BY booking_id
 HAVING COUNT(*) > 1;
 ```
 
-Connect the Gold table to the AI/BI Dashboard and SQL analytics notebook.
+Expected Gold output: **10,000 bookings**, with no duplicate `booking_id` values.
 
-## 🛠️ Technology stack
+Run the focused transformation tests from the repository root in a Python environment with PySpark available:
 
-| Technology | Role |
+```bash
+python -m unittest discover -s tests
+```
+
+## 📊 Analytics and dashboard
+
+The repository includes the cleaned exploratory SQL notebook and the dashboard/report artifacts:
+
+- [Exploratory analytics notebook](notebooks/hotel_ota_exploratory_analysis.ipynb): channel revenue, booking value, OTA/direct pricing, property and city rankings, cancellation analysis, stay patterns, and outlier sensitivity.
+- [OTA Dashboard PDF](reports/ota-dashboard.pdf): dashboard export showing headline revenue, bookings, cancellations, city/channel trends, and the hotel leaderboard.
+- [Hotel OTA performance report](reports/hotel_ota_performance.html): presentation-style report with detailed findings and recommendations.
+
+To build the dashboard in Databricks, connect it to `hotel_ota_project.gold.gold_hotel_booking_analytics`. The export is supplied as a reference; dashboard configuration is workspace-specific.
+
+## 🔎 Data quality
+
+**Silver standardization** trims and title-cases labels, maps OTA variants to canonical names, corrects `Jaipurr` to `Jaipur`, assigns `Unknown` to missing city/country/channel values, defaults missing guest counts to 1 and missing rates/discounts/counts to 0, casts prices to `DECIMAL(10,2)`, removes duplicate booking IDs, and drops technical fields such as `_rescued_data` and `cancellation_date`.
+
+Data quality expectations validate booking IDs, dates, status, rate ranges, revenue consistency, and Gold-layer metric integrity. All expectations use warning semantics so questionable records remain available for investigation.
+
+Three bookings have nightly rates of **₹75,000** versus a typical rate near **₹4,200**; two also have direct rates of **₹68,000**. These records are retained, flagged, and considered in rate-sensitive analysis instead of being silently modified or deleted.
+
+## 🛠️ Technology
+
+| Technology | Use |
 |---|---|
-| Databricks | Data engineering and analytics platform |
-| Lakeflow Spark Declarative Pipelines | Declarative pipeline orchestration |
-| Auto Loader | Incremental file ingestion |
-| Unity Catalog | Governance and data management |
-| Delta Lake | Reliable storage |
-| PySpark & SQL | Transformations and analysis |
-| Materialized views | Optimized Silver and Gold layers |
-| AI/BI Dashboards | Business intelligence |
-
-## 💼 Business value
-
-The project turns fragmented booking data into a governed, reusable analytics foundation. It helps teams benchmark properties, understand channel economics, focus cancellation management where it matters, and make pricing decisions with outlier sensitivity in view.
-
-> **Takeaway:** OTA revenue largely follows booking volume, but a higher average OTA rate does not guarantee better profitability. Property-level cancellation performance, commissions, and reservation-level pricing differences deserve closer attention.
+| Databricks Lakeflow Spark Declarative Pipelines | Declarative pipeline orchestration |
+| Auto Loader | Incremental CSV ingestion |
+| Unity Catalog | Governance, schemas, and source volume |
+| Delta Lake | Reliable table storage |
+| PySpark and SQL | Data cleaning, metrics, and analysis |
+| Materialized views | Reusable Silver and Gold transformations |
+| AI/BI Dashboards | Self-service business intelligence |
 
 ---
 
-**Project focus:** Data Engineering · Business Analytics · Hospitality · Modern Data Architecture
+**Project focus:** Data Engineering · Hospitality Analytics · Business Intelligence · Modern Data Architecture
