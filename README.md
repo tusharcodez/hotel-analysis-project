@@ -142,7 +142,7 @@ The repository includes the cleaned exploratory SQL notebook and the dashboard/r
 
 - [Exploratory analytics notebook](notebooks/hotel_ota_exploratory_analysis.ipynb): channel revenue, booking value, OTA/direct pricing, property and city rankings, cancellation analysis, stay patterns, and outlier sensitivity.
 - [OTA Dashboard PDF](reports/ota-dashboard.pdf): dashboard export showing headline revenue, bookings, cancellations, city/channel trends, and the hotel leaderboard.
-- [Hotel OTA performance report](reports/hotel_ota_performance.html): presentation-style report with detailed findings and recommendations.
+
 
 To build the dashboard in Databricks, connect it to `hotel_ota_project.gold.gold_hotel_booking_analytics`. The export is supplied as a reference; dashboard configuration is workspace-specific.
 
