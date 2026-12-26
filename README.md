@@ -108,7 +108,7 @@ Create catalog `hotel_ota_project`, schema `analysis`, and volume `raw_files`, t
 
 ### 2. Configure Lakeflow Spark Declarative Pipelines
 
-Create a pipeline with the source root `transformations/` (or `transformations/**`, depending on the pipeline editor) and set the publishing catalog to `hotel_ota_project`. The code publishes tables into the `bronze_v2`, `silver`, and `gold` schemas.
+Select the Python sources under `transformations/**` and set the publishing catalog to `hotel_ota_project`. Include the `transformations` package root so the Silver and Gold modules can import the shared booking transformations. The code publishes tables into the `bronze_v2`, `silver`, and `gold` schemas.
 
 ### 3. Run and validate
 
