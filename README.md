@@ -142,7 +142,7 @@ The repository includes the cleaned exploratory SQL notebook and the dashboard/r
 
 - [Live Hotel Analysis Report](https://tusharcodez.github.io/hotel-analysis-project/): interactive hotel portfolio report covering channel revenue, pricing, cancellations, hotel performance, geography, and stay patterns.
 - [Exploratory analytics notebook](https://github.com/tusharcodez/hotel-analysis-project/tree/main/notebooks): channel revenue, booking value, OTA/direct pricing, property and city rankings, cancellation analysis, stay patterns, and outlier sensitivity.
-- [OTA Dashboard PDF](reports/ota-dashboard.pdf): dashboard export showing headline revenue, bookings, cancellations, city/channel trends, and the hotel leaderboard.
+- [OTA Dashboard](https://github.com/tusharcodez/hotel-analysis-project/blob/main/assets/DASHBOARD%20(2).png): dashboard export showing headline revenue, bookings, cancellations, city/channel trends, and the hotel leaderboard.
 
 To build the dashboard in Databricks, connect it to `hotel_ota_project.gold.gold_hotel_booking_analytics`. The export is supplied as a reference; dashboard configuration is workspace-specific.
 
