@@ -108,10 +108,11 @@ Create catalog `hotel_ota_project`, schema `analysis`, and volume `raw_files`, t
 
 ### 2. Configure Lakeflow Spark Declarative Pipelines
 
-<h2>ETL Pipeline</h2>
+### ETL Pipeline sample
 
-<img src="https://github.com/tusharcodez/hotel-analysis-project/blob/main/assets/SAMPLE%20IMG%202.png
-" alt="ETL Pipeluine Flow" width="100%">
+![Hotel OTA Dashboard](assets/SAMPLE%20IMG%202.png)
+
+
 
 
 Select the Python sources under `transformations/**` and set the publishing catalog to `hotel_ota_project`. Include the `transformations` package root so the Silver and Gold modules can import the shared booking transformations. The code publishes tables into the `bronze_v2`, `silver`, and `gold` schemas.
